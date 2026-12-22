@@ -1,8 +1,22 @@
- import os
+ import os, threading
+from http.server import HTTPServer, BaseHTTPRequestHandler
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ApplicationBuilder, MessageHandler, CallbackQueryHandler, CommandHandler, ContextTypes, filters
 
 TOKEN = os.getenv("BOT_TOKEN")
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Kanto Bot is Live!")
+    def log_message(self, *args): pass
+
+def run_web():
+    port = int(os.environ.get("PORT", 10000))
+    HTTPServer(("0.0.0.0", port), Handler).serve_forever()
+
+threading.Thread(target=run_web, daemon=True).start()
 
 def get_buttons():
     keyboard = [
@@ -14,7 +28,7 @@ def get_buttons():
     return InlineKeyboardMarkup(keyboard)
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("هلا بيك انا كانتو ❤️\nاختار من القائمة:", reply_markup=get_buttons())
+    await update.message.reply_text("هلا انا كانتو ❤️\nاختار من القائمة:", reply_markup=get_buttons())
 
 async def button_click(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
